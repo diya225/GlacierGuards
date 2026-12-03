@@ -1,0 +1,37 @@
+method,mode,lake,burst,scenes,pre_pairs,false_alarms,pairs_in_window,result
+unet,plain,south_lhonak,2023-10-04,175,158,1,6.0,detected 2023-10-07
+unet,per_track,south_lhonak,2023-10-04,175,144,6,6.0,detected 2023-10-07
+unet,plain,thame_lower_ngole,2024-08-16,304,277,2,8.0,detected 2024-08-19
+unet,per_track,thame_lower_ngole,2024-08-16,304,255,3,8.0,detected 2024-08-19
+unet,plain,jinwuco,2020-06-26,122,72,0,4.0,missed
+unet,per_track,jinwuco,2020-06-26,122,64,2,3.0,detected 2020-07-03
+unet,plain,chamai,2021-10-05,175,131,0,5.0,missed
+unet,per_track,chamai,2021-10-05,175,120,8,5.0,detected 2021-10-25
+unet,plain,imja_tsho,quiet,178,171,2,,quiet
+unet,per_track,imja_tsho,quiet,178,160,7,,quiet
+unet,plain,thulagi,quiet,265,258,0,,quiet
+unet,per_track,thulagi,quiet,265,241,8,,quiet
+ndwi_0.3,plain,south_lhonak,2023-10-04,68,43,5,6.0,detected 2023-10-07
+ndwi_0.3,per_track,south_lhonak,2023-10-04,68,28,5,6.0,detected 2023-10-07
+ndwi_0.3,plain,thame_lower_ngole,2024-08-16,28,16,0,,not evaluable
+ndwi_0.3,per_track,thame_lower_ngole,2024-08-16,28,5,0,0.0,no comparable scenes
+ndwi_0.3,plain,jinwuco,2020-06-26,17,1,0,,not evaluable
+ndwi_0.3,per_track,jinwuco,2020-06-26,17,0,0,,not evaluable
+ndwi_0.3,plain,chamai,2021-10-05,117,74,0,,not evaluable
+ndwi_0.3,per_track,chamai,2021-10-05,117,61,0,,not evaluable
+ndwi_0.3,plain,imja_tsho,quiet,17,11,0,,not evaluable
+ndwi_0.3,per_track,imja_tsho,quiet,17,5,0,,quiet
+ndwi_0.3,plain,thulagi,quiet,18,12,0,,not evaluable
+ndwi_0.3,per_track,thulagi,quiet,18,2,0,,quiet
+vv_-15dB,plain,south_lhonak,2023-10-04,175,158,0,6.0,missed
+vv_-15dB,per_track,south_lhonak,2023-10-04,175,144,6,6.0,detected 2023-10-07
+vv_-15dB,plain,thame_lower_ngole,2024-08-16,303,276,2,8.0,missed
+vv_-15dB,per_track,thame_lower_ngole,2024-08-16,303,254,3,8.0,detected 2024-08-19
+vv_-15dB,plain,jinwuco,2020-06-26,114,65,0,3.0,missed
+vv_-15dB,per_track,jinwuco,2020-06-26,114,58,2,2.0,detected 2020-07-03
+vv_-15dB,plain,chamai,2021-10-05,175,131,9,5.0,missed
+vv_-15dB,per_track,chamai,2021-10-05,175,120,0,5.0,missed
+vv_-15dB,plain,imja_tsho,quiet,177,170,0,,quiet
+vv_-15dB,per_track,imja_tsho,quiet,177,159,2,,quiet
+vv_-15dB,plain,thulagi,quiet,265,258,0,,quiet
+vv_-15dB,per_track,thulagi,quiet,265,241,2,,quiet

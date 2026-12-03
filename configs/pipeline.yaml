@@ -128,12 +128,24 @@ risk:
     area_growth: 0.45
     freeboard: 0.30
     volume: 0.25
-  # EWMA smoothing (lambda=0 → no memory; lambda=1 → frozen baseline)
+  # EWMA smoothing (lambda=1 → no memory; lambda near 0 → long memory)
   ewma_lambda: 0.2
+  ewma_ref_days: 6              # time step at which ewma_lambda applies
+  # Area-growth and seasonal-baseline settings (docs/PREREGISTRATION.md)
+  median_scenes: 3
+  growth_window_days: 90
+  growth_min_obs: 5
+  growth_min_span_days: 60      # no rate from a few early-season weeks
+  season_halfwidth_days: 30
+  season_min_years: 3
+  baseline_years: 2             # noise floors, track offsets and CUSUM baseline come from these first years
+  gap_noise_floor_m: 10         # one pixel
   # CUSUM control chart (in sigma units)
   cusum:
     k_sigma: 0.5                # Allowance parameter
-    h_sigma: 4.5                # Decision interval (alert threshold)
+    h_sigma: 10                 # Decision interval; raised from 4.5 after the synthetic-noise test (PREREGISTRATION.md)
+    min_baseline_obs: 10        # fewer baseline scores than this: mu0=0, sigma0=1
+    sigma0_floor: 0.25
   # Rolling window for Mann-Kendall trend test
   trend_window_days: 365
   # Minimum number of observations before trend test is meaningful

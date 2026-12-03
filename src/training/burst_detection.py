@@ -32,8 +32,10 @@ def main():
     ap.add_argument("--k", type=float, default=4.0, help="threshold in robust sigmas")
     ap.add_argument("--per-track", action="store_true", help="exploratory: compare each scene with the previous scene of the SAME Sentinel-1 relative-orbit track (12-day repeat, same viewing geometry), removing ascending/descending/track offsets. Needs data/raw/{lake}/s1/{date}_meta.json and stacks on Sentinel-1 dates. Motivated by the quiet-lake noise, not tuned on bursts; no persistence confirmation in this mode.")
     ap.add_argument("--min-sigma", type=float, default=0.001, help="km2; below this the normal-noise estimate is degenerate (10 pixels at 10 m) and the lake is reported as not evaluable")
+    ap.add_argument("--input", help="area-series CSV to use instead of data/predictions/{lake}/area_series.csv (for baselines)")
+    ap.add_argument("--out-dir", help="folder for the outputs instead of reports/ (for baselines)")
     a = ap.parse_args()
-    d = pd.read_csv(ROOT / "data" / "predictions" / a.lake / "area_series.csv", parse_dates=["date"]).sort_values("date").reset_index(drop=True)
+    d = pd.read_csv(a.input or ROOT / "data" / "predictions" / a.lake / "area_series.csv", parse_dates=["date"]).sort_values("date").reset_index(drop=True)
     col = "lake_area_m2" if "lake_area_m2" in d else "area_m2"
     if col == "area_m2":
         print("WARNING: no lake_area_m2 column; run scripts/make_lake_roi.py first. Using whole-window area (includes other water).")
@@ -90,7 +92,7 @@ def main():
         print(f"first detection: {f['date'].date()} (drop {f['diff_km2']:.2f} km2, z={f['z']:.1f}), {(f['date'] - burst).days} days after the burst date")
     else:
         print("NO detection after the burst at this threshold")
-    out = ROOT / "reports"
+    out = Path(a.out_dir) if a.out_dir else ROOT / "reports"
     if a.per_track:                       # exploratory output: table only, in its own subfolder (no figure)
         out = out / "per_track"
     out.mkdir(parents=True, exist_ok=True)

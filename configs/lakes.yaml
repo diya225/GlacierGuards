@@ -33,11 +33,19 @@ lakes:
     burst_date: "2023-10-04"
     source: "ICIMOD + Scientific Reports 2024 (doi:10.1038/s41598-026-35895-7)"
     buffer_km: 3.0
-    crest_points: []          # fill in Milestone 7 (QGIS moraine tracing)
+    # Crest points from the team's QGIS CSVs, checked against the DEM 2026-12-03 (outlying points dropped). Dam height/width: DEM-only, low confidence.
+    crest_points:
+      - {lat: 27.91696, lon: 88.21182, elev_m: 5220.8, is_lowest: true}
+      - {lat: 27.91730, lon: 88.21111, elev_m: 5221.3, is_lowest: false}
+      - {lat: 27.91631, lon: 88.21229, elev_m: 5221.4, is_lowest: false}
+      - {lat: 27.91567, lon: 88.21235, elev_m: 5222.0, is_lowest: false}
+      - {lat: 27.91541, lon: 88.21175, elev_m: 5222.0, is_lowest: false}
+      - {lat: 27.91499, lon: 88.21155, elev_m: 5223.5, is_lowest: false}
+      - {lat: 27.91452, lon: 88.21096, elev_m: 5231.8, is_lowest: false}
     dam:
-      height_m: null
-      width_m: null
-      has_outlet_channel: false
+      height_m: 65.0
+      width_m: 425.0
+      has_outlet_channel: true
 
   - id: gongbatongsha_co
     name: Gongbatongsha Co
@@ -129,11 +137,21 @@ lakes:
     burst_date: null
     source: "Wikipedia GLOF article + MapCarta coordinates"
     buffer_km: 2.0
-    crest_points: []
+    # Crest points from the team's QGIS CSVs, checked against the DEM 2026-12-03 (outlying points dropped). Dam height/width: DEM-only, low confidence.
+    crest_points:
+      - {lat: 27.87159, lon: 86.46314, elev_m: 4551.0, is_lowest: true}
+      - {lat: 27.86965, lon: 86.46267, elev_m: 4551.3, is_lowest: false}
+      - {lat: 27.86887, lon: 86.46281, elev_m: 4553.9, is_lowest: false}
+      - {lat: 27.87141, lon: 86.46697, elev_m: 4557.8, is_lowest: false}
+      - {lat: 27.87210, lon: 86.46512, elev_m: 4560.6, is_lowest: false}
+      - {lat: 27.87199, lon: 86.46365, elev_m: 4562.0, is_lowest: false}
+      - {lat: 27.87224, lon: 86.46442, elev_m: 4564.2, is_lowest: false}
+      - {lat: 27.87182, lon: 86.46560, elev_m: 4566.2, is_lowest: false}
+      - {lat: 27.87173, lon: 86.46627, elev_m: 4568.3, is_lowest: false}
     dam:
-      height_m: null
-      width_m: null
-      has_outlet_channel: false
+      height_m: 81.0
+      width_m: 225.0
+      has_outlet_channel: true
 
   - id: lower_barun
     name: Lower Barun

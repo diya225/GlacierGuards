@@ -4,7 +4,7 @@
 
 ## 1. Summary
 - **What was done:** a lake-specific area series and a drop detector, built for 6 lakes with the final segmentation model `models/seg_fused_test.pt` (never trained on any of them): four outburst lakes (South Lhonak, Lower Ngole, Jinwuco, Chamai) and two quiet lakes (Imja Tsho, Thulagi). The plan listed five lakes; Chamai is the sixth and is a miss.
-- **Outburst events detected:** 2 of 4 with the plain detector (South Lhonak, Lower Ngole), 3 of 4 with the exploratory per-track mode (adds Jinwuco). Chamai is missed.
+- **Outburst events detected:** 2 of 4 with the plain detector (South Lhonak, Lower Ngole), 3 of 4 with the exploratory per-track mode (adds Jinwuco). Chamai is missed. **The South Lhonak flag does not show that the drainage was measured (section 4.1): count it with that caveat.**
 - **Detection is not prediction:** every detection is at the first Sentinel-1 pass after the event.
 - **The deep forecaster (ConvLSTM, South Lhonak only) was no better than "same as last scene"**; it is not used.
 - **Status:** exploratory. The thresholds and extra rules were chosen after seeing these lakes (section 5); the journal-hardening work is deferred (section 8).
@@ -21,7 +21,7 @@ Plain detector (all Sentinel-1 tracks mixed):
 
 | Lake | Role | Dates | Median area (km2) | Manual outline (km2) | Normal change (km2) | Smallest detectable drop | False alarms (with persistence) | Detection |
 |---|---|---|---|---|---|---|---|---|
-| South Lhonak | burst 2023-10-04 | 175 | 1.47 | 1.67 | 0.140 | 0.56 km2 (38% of area) | 2 of 158 (0) | 2023-10-07 |
+| South Lhonak | burst 2023-10-04 | 175 | 1.48 | 1.67 | 0.120 | 0.48 km2 (32% of area) | 1 of 158 (0) | 2023-10-07 (marginal, see 4.1) |
 | Lower Ngole, Thame | burst 2024-08-16 | 304 | 0.032 | 0.045 | 0.006 | 0.024 km2 (76%) | 2 of 277 (0) | 2024-08-19 |
 | Jinwuco | burst 2020-06-26 | 122 | 0.50 | 0.556 | 0.151 | 0.60 km2 (above the lake area) | 0 of 72 (0) | none |
 | Chamai | burst 2021-10-05 | 175 | 0.09 | 0.219 | 0.051 | 0.20 km2 (above the lake area) | 0 of 131 (0) | none |
@@ -32,7 +32,7 @@ Per-track mode (exploratory; each scene compared with the previous scene of the 
 
 | Lake | Normal change (km2) | Smallest detectable drop | False alarms | Detection |
 |---|---|---|---|---|
-| South Lhonak | 0.019 | 5% of area | 6 of 144 | 2023-10-07 (36 sigma) |
+| South Lhonak | 0.026 | 7% of area | 6 of 144 | 2023-10-07 (17 sigma, see 4.1) |
 | Lower Ngole, Thame | 0.005 | 58% | 3 of 255 | 2024-08-19 (5.4 sigma) |
 | Jinwuco | 0.022 | 18% | 2 of 64 | 2020-07-03 (12 sigma) |
 | Chamai | 0.020 | 85% | 8 of 120 | 2021-10-25 (not a usable detection) |
@@ -44,8 +44,10 @@ Per-track mode (exploratory; each scene compared with the previous scene of the 
 ### 4.1 South Lhonak, Sikkim (outburst 2023-10-04): detected
 - **Lake:** 27.912 N, 88.198 E, moraine-dammed, Third Pole inventory lake 4272 (1.67 km2 in 2022). No GLOID polygon exists for it, so it was never in any training split.
 - **Series:** 175 Sentinel-1 dates, 2017 to 2023.
-- **Result:** the plain detector flags 2023-10-07 (drop 0.78 km2, 5.8 sigma), 3 days after the burst date, confirmed by persistence; 2 of 158 pre-event false alarms (0 confirmed). Per-track mode flags the same date at 36 sigma.
-- **Notes:** the earlier Sentinel-2-date series flagged 2023-10-06 at 8.6 sigma with 0 of 61 false alarms; the difference is the series definition, not the lake. The model's area inside the ROI is 1.34 to 1.55 km2 before the burst (manual outline 1.67 km2; IoU 0.83 to 0.97 on 2022 dates). The ConvLSTM forecaster was no better than "same as last scene" (error 0.084 vs 0.083 km2) and showed no pre-burst anomaly. Unexplained: after the burst the area returns to about 1.4 km2 within seven weeks (one published source reports a 26% reduction; we see about 43% at the first pass). A possible August to September 2023 rise (1.68 km2 vs 1.46 ± 0.07 km2 in five earlier years) is exploratory only.
+- **Data fix (2026-12-01):** the lake lies on two Sentinel-2 tiles (45RXM, 45RXL) and the downloader kept only one per date, so 78 of 101 optical images covered about 14% of the window and most scenes ran radar-only. `gee_fetch.py` now mosaics all tiles of a date (same dates, same cloud rule). Optical was then used on 68 of 175 scenes (was 11); 11 images from 2017 to 2018 are still partial. Model, lake region and detector were not changed; the 107 scenes that stayed radar-only reproduce exactly. The fix was made after comparing with published areas, so it is post hoc. Old results: `reports/archive/south_lhonak_singletile_*`.
+- **Result:** the plain detector flags 2023-10-07 (drop 0.46 km2 from 1.67 to 1.21; z = -4.02 against a threshold of -4, so only just), confirmed by persistence; 1 of 158 pre-event false alarms (2017-08-18; 0 confirmed). Per-track mode flags the same date (17 sigma) with 6 of 144 false alarms. Before the fix the drop was 0.78 km2.
+- **The flagged drop is not a measurement of the drainage** (`reports/figures/south_lhonak_burst_mask_check.png`, `scripts/make_burst_mask_check.py`; visual check, no new manual outline). On the 6 and 9 October images water with floating ice or sediment extends west of the mask toward the glacier, and the model leaves much of it out. The same happens, to a smaller degree, on 19 and 31 October. On 3 November the mask covers nearly all visible water: 1.43 km2, about 0.24 km2 below the 28 September value of 1.67. Zhang et al. 2024 (Landslides, doi:10.1007/s10346-024-02358-x) report 1.69 (16 Sep) to 1.46 km2 (26 Oct), a drop of 0.23 km2. A drop of that size is **below the plain threshold (0.48 km2)**. So the 7 October flag most likely depends largely on the model missing disturbed water. It marks a real change in the scene at the right time, but must not be reported as detecting a 0.46 km2 drainage. Per-track mode's threshold (about 0.11 km2) is below 0.24, but its 7 October value has the same mask error, so it has not been shown to detect the true drop.
+- **Notes:** 2022 IoU against the manual outline (24 scenes inside the ROI): median 0.93, range 0.69 to 0.96. The June to September 2023 median is 1.67 km2. The ConvLSTM forecaster result (error 0.084 vs 0.083 km2, no pre-burst anomaly), the August to September 2023 rise and the 98-date s2dates results (flagged 2023-10-06, 8.6 sigma) were computed on the single-tile data and have **not been recomputed**.
 
 ### 4.2 Lower Ngole lake, Thame, Khumbu (outburst 2024-08-16): detected
 - **Lake:** 27.828 N, 86.573 E, moraine-dammed, 4,754 m. GLOID lake `GLO_86.57281_27.82796` (0.048 km2 in 2017 to 2023, 0.013 km2 in 2024); HMAGLOFDB lists it as "Tomutse Lake" (0.045 km2, volume 340,000 m3); inventory lake 4556. ICIMOD calls the event "Thyanbo"; that this is the same lake is not verified.
@@ -76,7 +78,7 @@ Per-track mode (exploratory; each scene compared with the previous scene of the 
 - **Result:** 0 of 258 pairs flagged, but the plain threshold is 0.67 km2 (79% of the area), so only a near-total drainage would be caught. Per-track mode cuts the noise to 0.020 km2 (9% of area) at the cost of 8 of 241 flags.
 
 ## 5. Cross-cutting findings
-- **Sensitivity depends on the lake.** The smallest detectable drop ranges from about 5% to over 100% of the area. State it next to every detection claim.
+- **Sensitivity depends on the lake.** The smallest detectable drop ranges from about 6% to over 100% of the area. State it next to every detection claim.
 - **Sentinel-1 orbit tracks inflate the noise.** Each lake has two or three relative-orbit tracks with different viewing geometry, and the model's area differs by track. Comparing each scene with the previous scene of the same track cuts the noise by a factor of 2 to 8 (table in section 3) but gives more flags on quiet lakes, because outlier scenes now cross a tighter threshold, and has no persistence confirmation. It was added after seeing the noise on the quiet lakes, so it is a post-hoc fix, not a validated detector.
 - **Persistence rule:** added after seeing Imja Tsho, Lower Ngole and South Lhonak, fixed before Thulagi was looked at. It removes Lower Ngole's two false alarms but not Imja Tsho's. Do not tune it further on these lakes.
 - **Model bias:** areas are below the manual outlines (about 10% at Imja Tsho and Thulagi, about 30% at Lower Ngole, about 60% at Chamai).

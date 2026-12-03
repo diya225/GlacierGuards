@@ -178,11 +178,15 @@ def fetch_sentinel2(
         start_date, end_date,
     )
 
-    for img_info in tqdm(image_list, desc=f"S2 {lake['id']}", unit="scene"):
-        img_id = img_info["id"]
-        acq_date = img_info["properties"].get("system:time_start", 0)
-        date_str = datetime.utcfromtimestamp(acq_date / 1000).strftime("%Y-%m-%d")
+    # A lake on a tile boundary has several MGRS tiles per date, and one tile may cover only part of the
+    # window. Which DATES are used is still decided by the cloud filter above; for each such date, mosaic
+    # ALL its tiles (keeping only one of them left most South Lhonak scenes about 14% covered).
+    by_date: dict[str, list] = {}
+    for info in image_list:
+        t = info["properties"].get("system:time_start", 0)
+        by_date.setdefault(datetime.utcfromtimestamp(t / 1000).strftime("%Y-%m-%d"), []).append(info)
 
+    for date_str, passed in tqdm(sorted(by_date.items()), desc=f"S2 {lake['id']}", unit="date"):
         out_path = out_dir / f"{date_str}.tif"
         meta_path = out_dir / f"{date_str}_meta.json"
 
@@ -190,20 +194,31 @@ def fetch_sentinel2(
             logger.debug("S2 %s %s already downloaded — skipping.", lake["id"], date_str)
             continue
 
-        image = ee.Image(img_id).clip(aoi)
-        _download_image_to_file(image, aoi, scale, s2_cfg["bands"], out_path)
+        day = ee.Date(date_str)
+        tiles = (
+            ee.ImageCollection(s2_cfg["collection"])
+            .filterBounds(aoi)
+            .filterDate(day, day.advance(1, "day"))
+            .sort("CLOUDY_PIXEL_PERCENTAGE", False)  # mosaic() puts the last (least cloudy) on top
+        )
+        tile_ids = tiles.aggregate_array("system:index").getInfo()
+        first = passed[0]
+        native_crs = next(b["crs"] for b in first["bands"] if b["id"] == s2_cfg["bands"][0])
+        image = tiles.select(s2_cfg["bands"]).mosaic().clip(aoi)
+        _download_image_to_file(image, aoi, scale, s2_cfg["bands"], out_path, crs=native_crs)
 
         with open(meta_path, "w") as fh:
             json.dump(
                 {
-                    "image_id": img_id,
+                    "image_id": first["id"],
+                    "mosaic_tile_ids": tile_ids,
                     "date": date_str,
                     "lake_id": lake["id"],
                     "sensor": "Sentinel-2 L2A",
                     "bands": s2_cfg["bands"],
                     "scale_m": scale,
-                    "cloud_pct": img_info["properties"].get("CLOUDY_PIXEL_PERCENTAGE"),
-                    "properties": img_info["properties"],
+                    "cloud_pct": first["properties"].get("CLOUDY_PIXEL_PERCENTAGE"),
+                    "properties": first["properties"],
                 },
                 fh,
                 indent=2,
@@ -252,6 +267,7 @@ def _download_image_to_file(
     bands: list[str],
     out_path: Path,
     max_retries: int = 3,
+    crs: str | None = None,  # needed for mosaics, which lose the native projection
 ) -> None:
     """
     Generate a GEE download URL and stream the GeoTIFF to out_path.
@@ -267,6 +283,7 @@ def _download_image_to_file(
                     "format": "GEO_TIFF",
                     "bands": bands,
                     "filePerBand": False,  # all bands in one file
+                    **({"crs": crs} if crs else {}),
                 }
             )
             response = requests.get(url, stream=True, timeout=300)

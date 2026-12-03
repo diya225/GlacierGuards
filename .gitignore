@@ -63,8 +63,18 @@ Glacial lake inventory.zip
 glacierguards_temporal.zip
 
 CLAUDE.md
+1-s2.0-S0048969719308964-am.pdf
+10.1007_s10346-024-02358-x.pdf
+s41598-026-35895-7.pdf
+Geom_Sattaretal.2021.pdf
+
+GlacierGuards_EL_Phase-II.pptx
 
 # Independent-test artefacts
 kaggle_dataset/
 data/eval/
 *.joblib
+
+# Milestone 7 inputs/outputs (copies of risk tables live in reports/risk/)
+data/qgis/
+data/risk/

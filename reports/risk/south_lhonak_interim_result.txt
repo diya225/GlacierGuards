@@ -1,0 +1,52 @@
+per-track series (frozen method)
+  (a) South Lhonak EWMA above both quiet lakes on 100% of 9 dates (needs 70%)
+  (b) CUSUM alerts 2023-06-01..10-03: ['2023-09-25']
+  => PASS
+  window medians (EWMA): ewma 0.51, imja_tsho -1.83, thulagi -0.21
+  south_lhonak: alerts ['2023-09-25'] (0.20 per scored year)
+  imja_tsho: alerts ['2019-09-10', '2020-09-16'] (0.40 per scored year)
+  thulagi: alerts none (0.00 per scored year)
+plain series (sensitivity only)
+  (a) South Lhonak EWMA above both quiet lakes on 100% of 9 dates (needs 70%)
+  (b) CUSUM alerts 2023-06-01..10-03: ['2023-09-28']
+  => PASS
+  window medians (EWMA): ewma 0.59, imja_tsho -1.78, thulagi -0.50
+  south_lhonak: alerts ['2023-09-28'] (0.20 per scored year)
+  imja_tsho: alerts ['2019-09-06', '2020-10-30'] (0.40 per scored year)
+  thulagi: alerts none (0.00 per scored year)
+South Lhonak with freeboard (reported only)
+      date  area_km2  horizontal_gap_m  z_area  z_freeboard  composite  ewma  cusum
+2023-06-09      1.34            212.98     NaN        -0.48      -0.48 -0.48    0.0
+2023-06-21      1.59            205.48     NaN        -0.42      -0.42 -0.46    0.0
+2023-06-24      1.70            214.94     NaN        -0.41      -0.41 -0.45    0.0
+2023-07-03      1.56            199.79     NaN        -0.34      -0.34 -0.42    0.0
+2023-07-06      1.67            208.46     NaN        -0.64      -0.64 -0.45    0.0
+2023-07-15      1.59            199.71     NaN        -0.65      -0.65 -0.50    0.0
+2023-07-18      1.70            205.48     NaN        -0.64      -0.64 -0.52    0.0
+2023-07-27      1.57            202.37     NaN        -0.46      -0.46 -0.50    0.0
+2023-07-30      1.71            199.71     NaN        -0.40      -0.40 -0.49    0.0
+2023-08-08      1.57            202.37     NaN        -0.38      -0.38 -0.46    0.0
+2023-08-11      1.71            203.93    0.54        -0.32       0.26 -0.38    0.0
+2023-08-20      1.58            199.79    0.35        -0.19       0.17 -0.22    0.0
+2023-08-23      1.72            212.98    0.50        -0.19       0.27 -0.17    0.0
+2023-09-01      1.67            196.08    0.62         0.24       0.48  0.01    0.0
+2023-09-04      1.73            194.97    0.74         0.27       0.56  0.07    0.0
+2023-09-13      1.63            196.08    0.72         0.29       0.56  0.21    0.0
+2023-09-16      1.69            194.97    0.65         0.31       0.52  0.24    0.0
+2023-09-25      1.65            196.08    0.61         0.66       0.59  0.34    0.0
+2023-09-28      1.67            190.64    0.51         0.78       0.56  0.37    0.0
+EWMA in the same June-3 Oct window by year (with freeboard): median / max
+  2018: 1.00 / 1.00
+  2019: 0.31 / 0.63
+  2020: 0.32 / 0.59
+  2021: 0.09 / 0.68
+  2022: 0.33 / 0.68
+  2023: -0.42 / 0.37
+gap by year (June-Oct) median, 10-90%:
+  2017: 205 m (200-214)
+  2018: 205 m (200-209)
+  2019: 196 m (193-209)
+  2020: 200 m (191-209)
+  2021: 200 m (195-211)
+  2022: 200 m (195-205)
+  2023: 205 m (196-416)

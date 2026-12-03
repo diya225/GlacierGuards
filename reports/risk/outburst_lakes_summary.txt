@@ -1,0 +1,11 @@
+per-track (frozen): quiet-lake season-years with an alert: 2 of 10
+plain (sensitivity): quiet-lake season-years with an alert: 2 of 10
+             series              lake      burst  scored_dates     alerts above_quiet median_ewma                                                                                   other_alerts        result
+ per-track (frozen)      south_lhonak 2023-10-04             9 2023-09-25         1.0        0.51                                                                                                         PASS
+ per-track (frozen) thame_lower_ngole 2024-08-16             4                    0.0       -1.46                                     2019-10-30, 2020-08-28, 2020-09-12, 2020-10-10, 2022-09-02          FAIL
+ per-track (frozen)           jinwuco 2020-06-26             0                                                                                                                        2021-09-27 NOT EVALUABLE
+ per-track (frozen)            chamai 2021-10-05            10                    0.3       -0.53                                                 2019-09-06, 2020-08-19, 2020-09-20, 2021-10-09          FAIL
+plain (sensitivity)      south_lhonak 2023-10-04             9 2023-09-28         1.0        0.59                                                                                                         PASS
+plain (sensitivity) thame_lower_ngole 2024-08-16             4                    0.0       -1.97 2019-10-28, 2020-08-11, 2020-08-23, 2020-09-04, 2020-09-21, 2020-10-10, 2021-08-30, 2022-09-02          FAIL
+plain (sensitivity)           jinwuco 2020-06-26             0                                                                                                                        2021-10-09 NOT EVALUABLE
+plain (sensitivity)            chamai 2021-10-05            10                    0.2       -0.66                                                                         2020-08-27, 2020-10-14          FAIL
