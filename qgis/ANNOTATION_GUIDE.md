@@ -1,143 +1,158 @@
-# Moraine Dam Annotation Guide (QGIS Workflow)
+# Moraine Dam Annotation & Crest-Point CSV Guide (QGIS Workflow)
 
 > [!WARNING]
-> **Remote-Sensing Interpretation Disclaimer:** All annotations and DEM-derived elevations produced by this workflow are manual interpretations of satellite imagery and remotely sensed elevation models (e.g., ~30 m native Copernicus GLO-30 DEM). They are **NOT** field-surveyed measurements and must not be treated as engineering safety margins or absolute freeboard measurements.
+> **Remote-Sensing Interpretation Disclaimer:** All annotations, DEM-derived elevations, water levels, and crest-zone widths produced by this workflow are interpretations of satellite imagery and remotely sensed elevation models (~30 m native Copernicus GLO-30 DEM resampled to 10 m). They are **NOT** field-surveyed measurements and must not be treated as engineering safety margins.
 
-This guide explains how to manually digitize the moraine dam for **South Lhonak Lake** (and any other lake in `configs/lakes.yaml`) in QGIS, extract DEM elevations, validate the GeoPackage, and update the lake configuration for Milestone 7.
+This guide walks through the full end-to-end workflow from a fresh clone of the repository to a validated per-lake crest-point CSV (`data/labels/manual/<lake_id>/<lake_id>_crest_points.csv`) and measurement report.
 
 ---
 
-## 1. Prepare and Open the QGIS Project
+## 1. Environment & Required External Data
 
-1. Ensure your Python environment has the project dependencies installed (`pip install -r requirements.txt`) and that satellite/DEM data for the lake has been fetched (`data/raw/{lake_id}/dem/dem.tif`, `data/raw/{lake_id}/s2/`, and/or `data/interim/{lake_id}/stacked/`).
-2. Run the preparation script from the repository root:
-   ```bash
-   python src/labeling/qgis_moraine_prep.py --lake south_lhonak
+1. **Create a Python virtual environment and install dependencies** (Python 3.12 recommended):
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
    ```
-   *(To regenerate and repair layers while keeping an automatic timestamped backup of any previous annotations, pass `--force-recreate`)*:
-   ```bash
-   python src/labeling/qgis_moraine_prep.py --lake south_lhonak --force-recreate
-   ```
-   This script:
-   - Inspects the lake's rasters to determine the actual CRS (e.g. `EPSG:32645` for South Lhonak).
-   - Generates a DEM hillshade at `data/labels/manual/south_lhonak/working/south_lhonak_hillshade.tif` (when `dem.tif` is present).
-   - Creates a 3-layer spatial GeoPackage at `data/labels/manual/south_lhonak/south_lhonak_moraine.gpkg` with concrete geometry types (`dam_footprint`: Polygon, `crest_line`: LineString, `crest_points`: Point) in `EPSG:32645` (backing up any existing file with `backup_<timestamp>.gpkg` first).
-   - Validates that the layers have concrete spatial types (not `NoGeometry`), correct CRS, and capability to add features.
-   - Builds/updates `qgis/south_lhonak_annotation.qgz` with preconfigured symbology, `wkbType` tags, and attribute forms.
-3. Open `qgis/south_lhonak_annotation.qgz` in **QGIS 3.28+**.
-   - If you also want a high-resolution basemap for visual context only, add one via **Layer → Add Layer → Add XYZ Layer** (do not trace directly from third-party basemaps without checking terms of use).
-   - Optionally generate 10 m contours from the DEM (**Raster → Extraction → Contour**, interval `10.0`) to help read ridge lines.
+2. **Configure Google Earth Engine credentials** (only needed if downloading rasters):
+   - Copy `.env.example` to `.env` and fill in your credentials, and place `ServiceAccountKey.json` in the repository root.
+   - Verify authentication:
+     ```powershell
+     python tests/test_auth.py
+     ```
+     *What it does:* Confirms Earth Engine authentication works before fetching imagery.
+3. **Install QGIS 3.28+** (3.34+ recommended for the built-in Elevation Profile tool).
+4. **Place the 2022 Third Pole Glacial Lake Inventory shapefile** (Zenodo DOI `10.5281/zenodo.8369314`, CC BY 4.0) at either:
+   - `data/Third Pole/Third_Pole_Glacial Lake_2022.shp` *(plus `.dbf`, `.shx`, `.prj`)*, **or**
+   - `data/external/third_pole_inventory/Third Pole/Third_Pole_Glacial Lake_2022.shp`.
+
+   *Why it is needed:* Used to derive each lake's 25th-percentile DEM water level and shoreline-to-crest ray distances.
 
 ---
 
-## 2. Identify and Digitize the Moraine Dam Footprint (`dam_footprint`)
+## 2. Fetch Copernicus DEM and Sentinel-2 Imagery
 
-1. Locate the terminal moraine ridge on the outlet side of the lake using the DEM, hillshade, and Sentinel-2 imagery. Contours typically run parallel to the ridge and bend downslope on the downstream face.
-2. Select the **`south_lhonak_dam_footprint`** layer (Polygon) and click **Toggle Editing** (pencil icon).
-3. Click **Add Polygon Feature** and digitize the approximate spatial extent of the moraine dam (from the lake-side shoreline contact to the downstream toe and between the lateral moraine flanks).
-4. Fill in the attributes:
-   - `annotation_id`: e.g. `sl_dam_01`
-   - `lake_id`: `south_lhonak` (pre-filled default)
-   - `confidence`: `1` (High), `2` (Medium), or `3` (Low)
-   - `notes`: brief description of visible outlet/toe criteria used.
+Run from the repository root (already-downloaded files are skipped automatically):
 
----
+```powershell
+# 1. Fetch Copernicus GLO-30 DEM for all lakes in configs/lakes.yaml (1 file per lake)
+python src/ingestion/gee_fetch.py --lake all --sensor dem
 
-## 3. Digitize the Moraine Crest Line (`crest_line`)
+# 2. Fetch recent post-monsoon Sentinel-2 scenes for visual context in QGIS
+python src/ingestion/gee_fetch.py --lake all --sensor s2 --start 2023-09-01 --end 2023-12-31
+```
 
-1. Select **`south_lhonak_crest_line`** (LineString) and click **Toggle Editing**.
-2. Click **Add Line Feature** and trace along the highest continuous ridge line of the terminal moraine crest, from one lateral abutment across the outlet sector to the opposite abutment.
-3. Do not snap vertices to DEM pixel centres; follow the geomorphological crest visible across the hillshade, contours, and imagery.
-4. Fill in:
-   - `annotation_id`: e.g. `sl_crest_01`
-   - `lake_id`: `south_lhonak`
-   - `confidence`: `1`, `2`, or `3`
-   - `notes`: any ambiguity (e.g. braided outlet, snow cover).
+- *What it does:* Downloads `data/raw/<lake_id>/dem/dem.tif` and `data/raw/<lake_id>/s2/<YYYY-MM-DD>.tif` for all 13 lakes defined in `configs/lakes.yaml`.
+- To fetch a single lake instead, replace `--lake all` with `--lake <lake_id>` (e.g. `--lake south_lhonak`).
 
 ---
 
-## 4. Place Crest Points (`crest_points`)
+## 3. Prepare QGIS Projects & Empty Spatial GeoPackages
 
-Place points along the digitized crest line (typically **5–10 points total**: endpoints, lowest saddle, any local depressions, and 3–5 representative crest points).
+**Single lake:**
+```powershell
+python src/labeling/qgis_moraine_prep.py --lake south_lhonak
+```
 
-1. Select **`south_lhonak_crest_points`** (Point) and enable **Snapping** to `crest_line` if helpful so points sit cleanly on the crest.
-2. Click **Toggle Editing** → **Add Point Feature**.
-3. For each point, fill in:
-   - `point_id`: unique ID, e.g. `sl_cp_01`, `sl_cp_02`, …
-   - `lake_id`: `south_lhonak`
-   - `point_type`: select from dropdown:
-     - `crest_endpoint` — start/end abutment of the crest line
-     - `lowest_saddle` — the single lowest point along the crest (potential overtopping/breach saddle)
-     - `local_depression` — secondary low notch or swale along the crest
-     - `representative_crest` — evenly spaced points characterizing typical crest height
-   - `confidence`: `1`, `2`, or `3`
-   - `elevation_m`: leave blank during digitizing (it will be sampled reproducibly from the DEM in Step 7).
-   - `notes`: optional observation.
+**All 13 lakes at once (Windows PowerShell):**
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\prep_all_moraine_qgis.ps1
+```
 
----
-
-## 5. Identify the Lowest Saddle (`lowest_saddle`)
-
-1. Use the QGIS **Elevation Profile** tool (**View → Panels → Elevation Profile**) along `crest_line` on the DEM, or visually inspect the DEM + hillshade + 10 m contours along the crest.
-2. Verify that the lowest elevation along the crest is genuinely on the moraine crest (not a DEM pit inside the lake or down a steep downstream gully).
-3. Place **exactly one** point with `point_type = lowest_saddle` at that location. It will display as a red star in QGIS.
+- *What it does:*
+  - Detects each lake's UTM CRS from its rasters (e.g. `EPSG:32645` for South Lhonak).
+  - Generates a DEM hillshade at `data/labels/manual/<lake_id>/working/<lake_id>_hillshade.tif`.
+  - Creates a 3-layer spatial GeoPackage at `data/labels/manual/<lake_id>/<lake_id>_moraine.gpkg` with concrete geometry types (`dam_footprint`: Polygon, `crest_line`: LineString, `crest_points`: Point) and validates them via OGR/SQLite.
+  - Writes a pre-styled QGIS project file at `qgis/<lake_id>_annotation.qgz` with attribute form dropdowns and defaults.
+- *Safe re-runs:* Existing valid GeoPackages are preserved. Pass `--force-recreate` (or `-ForceRecreate` on the PowerShell script) only if you want to rebuild a GeoPackage; a timestamped `.backup_<YYYYMMDD_HHMMSS>.gpkg` copy is created first.
 
 ---
 
-## 6. Save Edits
+## 4. Digitize & Save in QGIS
 
-For **each** of the three layers (`dam_footprint`, `crest_line`, `crest_points`):
-1. Click **Save Layer Edits** (disk icon).
-2. Click **Toggle Editing** off so changes are flushed to `data/labels/manual/south_lhonak/south_lhonak_moraine.gpkg`.
-3. Save the QGIS project (`Ctrl+S`) if you adjusted view settings.
+1. **Open** `qgis/<lake_id>_annotation.qgz` in QGIS.
+   - **Do not change the CRS** of the three vector layers (leave them in their UTM CRS).
+   - *(Optional)* Add `data/Third Pole/Third_Pole_Glacial Lake_2022.shp` for visual reference of the 2022 shoreline, and generate 10 m contours from the DEM (**Raster → Extraction → Contour**, interval `10.0`).
+2. **Digitize `dam_footprint`** (`<lake_id>_dam_footprint`, Polygon):
+   - Toggle Editing → Add Polygon Feature → trace the terminal moraine footprint (shoreline contact to downstream toe, abutment to abutment).
+   - Fill in `annotation_id` (e.g. `sl_dam_01`), `lake_id` (pre-filled), `confidence` (`1` High / `2` Medium / `3` Low), and `notes`.
+3. **Digitize `crest_line`** (`<lake_id>_crest_line`, LineString):
+   - Toggle Editing → Add Line Feature → trace the highest continuous ridge along the terminal moraine crest from one lateral abutment to the other.
+   - Fill in `annotation_id` (e.g. `sl_crest_01`), `lake_id`, `confidence`, and `notes`.
+4. **Place `crest_points`** (`<lake_id>_crest_points`, Point):
+   - Toggle Editing → Add Point Feature → place points along the moraine crest (any number of points is supported; typically 5–10 spanning the crest).
+   - Use **View → Panels → Elevation Profile** along `crest_line` on the DEM to locate the single lowest point on the crest (not a DEM pit inside the lake or down a gully) and mark **exactly one** point as `point_type = lowest_saddle`.
+   - Use `crest_endpoint`, `local_depression`, or `representative_crest` for the remaining points.
+   - Fill in unique `point_id`s (e.g. `sl_cp_01`, `sl_cp_02`, …), `lake_id`, `point_type`, `confidence`, optional `notes`, and leave `elevation_m` blank (it is sampled automatically in Step 5).
+5. **Save edits:**
+   - Click **Save Layer Edits** and **Toggle Editing OFF** on all three layers so edits flush into `data/labels/manual/<lake_id>/<lake_id>_moraine.gpkg`.
+   - You do **not** need to export any extra files from QGIS.
 
 ---
 
-## 7. Run the DEM Extraction, Validation, and Export Workflow
+## 5. Generate the Crest-Point CSV & Measurement Report
 
-From the repository root, run `qgis_export_helper.py` with `--extract-dem` and `--save-extracted-gpkg`:
+Run from the repository root:
 
-```bash
-python src/labeling/qgis_export_helper.py ^
-    --lake south_lhonak ^
-    --moraine-gpkg data/labels/manual/south_lhonak/south_lhonak_moraine.gpkg ^
-    --dem data/raw/south_lhonak/dem/dem.tif ^
-    --extract-dem ^
+```powershell
+python -m src.labeling.generate_moraine_csv --lake south_lhonak
+```
+
+*(Replace `south_lhonak` with any `<lake_id>` from `configs/lakes.yaml`.)*
+
+- *What it does:*
+  - Reads `crest_points` from `data/labels/manual/<lake_id>/<lake_id>_moraine.gpkg` **without modifying the GeoPackage**.
+  - Resamples `data/raw/<lake_id>/dem/dem.tif` to the canonical 10 m UTM grid using `src/preprocessing/coregister_stack.py` (or uses `data/interim/<lake_id>/stacked/*.tif` if present).
+  - Computes compass bearings clockwise from north (`0–360°`) from the bearing origin (`618880, 3088400` in `EPSG:32645` for South Lhonak; the lake's `configs/lakes.yaml` centroid in UTM by default for other lakes), sorts points in ascending bearing order, and assigns `C1, C2, ...`.
+  - Samples the 10 m DEM at each crest point (`elev_m`), reporting errors rather than zeroing NoData/out-of-bounds pixels.
+  - Derives the flat lake water level as the **25th percentile** of valid 10 m DEM pixel centres inside the 2022 Third Pole polygon (`above_dem_water_m = elev_m - water_level`).
+  - Intersects each bearing ray with the 2022 shoreline (`shore_to_point_m`) and samples the 10 m DEM every 10 m along the ray to find the contiguous `±3 m` crest zone containing the crest point (`zone_inner_m`, `zone_outer_m`).
+- *Outputs written to `data/labels/manual/<lake_id>/`:*
+  - `<lake_id>_crest_points.csv` with exact columns:
+    `id,bearing,utm_x,utm_y,lat,lon,elev_m,above_dem_water_m,shore_to_point_m,zone_inner_m,zone_outer_m`
+  - `<lake_id>_crest_measurements_report.json` recording DEM/polygon provenance, derived water level, valid pixel count, per-point bearings, and any warnings/errors.
+
+### Useful Optional Flags
+- **Custom bearing origin** (useful for elongated/curved lakes where the `lakes.yaml` centroid isn't ideal):
+  ```powershell
+  python -m src.labeling.generate_moraine_csv --lake <lake_id> --origin-x <UTM_X> --origin-y <UTM_Y>
+  ```
+- **Explicit point selection** (by default all annotated points are processed; never silently dropped):
+  ```powershell
+  python -m src.labeling.generate_moraine_csv --lake <lake_id> --exclude-rows 4
+  python -m src.labeling.generate_moraine_csv --lake <lake_id> --select-rows 0,1,2,3,5,6,7,8
+  ```
+- **Custom Third Pole shapefile path** or **run without polygon** (leaves the 4 lake-relative columns blank instead of failing):
+  ```powershell
+  python -m src.labeling.generate_moraine_csv --lake <lake_id> --lake-polygon path/to/Third_Pole_Glacial Lake_2022.shp
+  python -m src.labeling.generate_moraine_csv --lake <lake_id> --allow-missing-polygon
+  ```
+
+---
+
+## 6. Optional: Validate GeoPackage & Update `configs/lakes.yaml` (Milestone 7)
+
+To also populate `elevation_m` inside the GeoPackage, validate all three layers (`dam_footprint`, `crest_line`, `crest_points`), and produce a `configs/lakes.yaml` patch:
+
+```powershell
+python src/labeling/qgis_export_helper.py `
+    --lake south_lhonak `
+    --moraine-gpkg data/labels/manual/south_lhonak/south_lhonak_moraine.gpkg `
+    --dem data/raw/south_lhonak/dem/dem.tif `
+    --extract-dem `
     --save-extracted-gpkg
 ```
 
-This command:
-1. Transforms `crest_points` coordinates into the DEM's CRS, samples elevations in metres (respecting NoData and reporting any out-of-bounds/invalid samples instead of silently assigning `0`), and preserves the original point geometries.
-2. Validates all three layers (non-empty, CRS defined, expected geometry types, geometry validity without silent modification, required attributes, unique `point_id`, valid `elevation_m`, and exactly one `lowest_saddle`).
-3. Writes:
-   - `data/labels/manual/south_lhonak/south_lhonak_annotation_report.json`
-   - `data/labels/manual/south_lhonak/south_lhonak_annotation_metadata.json`
-   - `data/labels/manual/south_lhonak/south_lhonak_lakes_patch.yaml`
+- *What it does:* Writes `<lake_id>_annotation_report.json`, `<lake_id>_annotation_metadata.json`, and `<lake_id>_lakes_patch.yaml` under `data/labels/manual/<lake_id>/`.
+- Once `valid: true` in the report, re-run with `--apply-to-lakes-yaml` to surgically update only that lake's `crest_points:` and `moraine_annotation:` entries in `configs/lakes.yaml` while preserving all comments and other lakes.
 
 ---
 
-## 8. Interpret the Generated Report
+## 7. Running Unit Tests
 
-Open `data/labels/manual/south_lhonak/south_lhonak_annotation_report.json`:
-- **`valid`**: must be `true` before using the annotations in M7.
-- **`errors` / `warnings`**: fix any listed geometry, attribute, duplicate ID, or missing `lowest_saddle` issues in QGIS and re-run Step 7.
-- **`metrics`**:
-  - `dam_footprint_area_m2`: total digitized dam footprint area in m² (computed in UTM).
-  - `crest_line_length_m`: total digitized crest length in m (computed in UTM).
-  - `crest_elevation_min_m`, `crest_elevation_max_m`, `crest_elevation_mean_m`: summary statistics of DEM-sampled elevations across all crest points.
-  - `lowest_saddle_elevation_m`: DEM-sampled elevation of the `lowest_saddle` point (kept separate from the mean so M7 can track vertical freeboard relative to the saddle independently).
-  - `num_crest_points`: total annotated crest points.
+```powershell
+pytest tests/test_generate_moraine_csv.py tests/test_dem_sampling.py tests/test_moraine_validation.py tests/test_qgis_moraine_prep.py -v
+```
 
----
-
-## 9. Update the Lake Configuration (`configs/lakes.yaml`)
-
-Once `valid: true`, review `data/labels/manual/south_lhonak/south_lhonak_lakes_patch.yaml` and either:
-- Paste the `crest_points:` and `moraine_annotation:` blocks under `south_lhonak` in `configs/lakes.yaml`, **or**
-- Pass `--apply-to-lakes-yaml` to `qgis_export_helper.py` to surgically update only `south_lhonak` while preserving all comments and other lakes:
-  ```bash
-  python src/labeling/qgis_export_helper.py ^
-      --lake south_lhonak ^
-      --moraine-gpkg data/labels/manual/south_lhonak/south_lhonak_moraine.gpkg ^
-      --apply-to-lakes-yaml
-  ```
+- *What it does:* Runs synthetic-data unit tests covering CRS transforms, bearing ordering, DEM/NoData sampling, 25th-percentile water level, shoreline intersection, `±3 m` crest-zone detection, GeoPackage spatial validation, and CSV schema compliance (no real satellite rasters required).

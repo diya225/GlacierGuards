@@ -730,13 +730,31 @@ def build_qgis_project(
 
     def add_vector_layer(layer_name: str, display_name: str, defn: dict[str, Any]) -> None:
         lid = f"{lake_id}_{layer_name}"
-        lt = ET.SubElement(layer_tree, "layer-tree-layer", id=lid, name=display_name, checked="Qt::Checked", expanded="1")
+        lt = ET.SubElement(
+            layer_tree,
+            "layer-tree-layer",
+            id=lid,
+            name=display_name,
+            checked="Qt::Checked",
+            expanded="1",
+            providerKey="ogr",
+        )
         lt.set("source", f"{_rel_path(qgz_path.parent, gpkg_path)}|layername={layer_name}")
 
         geom_label = defn["qgis_geometry"]
         wkb_type = defn["qgis_wkb"]
 
-        ml = ET.SubElement(project_layers, "maplayer", type="vector", geometry=geom_label, wkbType=wkb_type)
+        ml = ET.SubElement(
+            project_layers,
+            "maplayer",
+            type="vector",
+            geometry=geom_label,
+            wkbType=wkb_type,
+            styleCategories="AllStyleCategories",
+            hasScaleBasedVisibilityFlag="0",
+            minScale="0",
+            maxScale="0",
+        )
         ET.SubElement(ml, "id").text = lid
         ET.SubElement(ml, "datasource").text = f"{_rel_path(qgz_path.parent, gpkg_path)}|layername={layer_name}"
         ET.SubElement(ml, "layername").text = display_name
@@ -772,16 +790,165 @@ def build_qgis_project(
                 syms.append(_build_symbol_xml(str(idx), "marker", col, size=sz))
             _add_field_config(ml, lake_id, is_points=True)
 
-    def add_raster_layer(layer_id: str, display_name: str, path: Path) -> None:
+    def add_raster_layer(layer_id: str, display_name: str, path: Path, kind: str = "singleband") -> None:
         rel = _rel_path(qgz_path.parent, path)
-        lt = ET.SubElement(layer_tree, "layer-tree-layer", id=layer_id, name=display_name, checked="Qt::Checked", expanded="0")
+        lt = ET.SubElement(
+            layer_tree,
+            "layer-tree-layer",
+            id=layer_id,
+            name=display_name,
+            checked="Qt::Checked",
+            expanded="0",
+            providerKey="gdal",
+        )
         lt.set("source", rel)
 
-        ml = ET.SubElement(project_layers, "maplayer", type="raster")
+        ml = ET.SubElement(
+            project_layers,
+            "maplayer",
+            type="raster",
+            styleCategories="AllStyleCategories",
+            hasScaleBasedVisibilityFlag="0",
+            minScale="0",
+            maxScale="0",
+        )
+
+        # Inspect raster bounds, CRS, and band stats when rasterio is available
+        raster_authid = crs_str
+        bounds_vals: tuple[float, float, float, float] | None = None
+        band_minmax: list[tuple[float, float]] = []
+        band_count = 1
+        try:
+            import rasterio
+
+            if path.exists():
+                with rasterio.open(path) as src:
+                    band_count = src.count
+                    if src.crs is not None:
+                        epsg_val = src.crs.to_epsg()
+                        raster_authid = f"EPSG:{epsg_val}" if epsg_val else str(src.crs)
+                    b = src.bounds
+                    bounds_vals = (float(b.left), float(b.bottom), float(b.right), float(b.top))
+                    sample_bands = [3, 2, 1] if (kind == "s2_rgb" and src.count >= 3) else [1]
+                    for b_idx in sample_bands:
+                        arr = src.read(b_idx).astype(np.float64)
+                        valid = np.isfinite(arr)
+                        if src.nodata is not None:
+                            valid &= ~np.isclose(arr, float(src.nodata))
+                        if np.any(valid):
+                            lo, hi = np.percentile(arr[valid], [2, 98])
+                            band_minmax.append((float(lo), float(hi)))
+                        else:
+                            band_minmax.append((0.0, 255.0))
+        except Exception:
+            pass
+
+        if bounds_vals is not None:
+            ext = ET.SubElement(ml, "extent")
+            ET.SubElement(ext, "xmin").text = str(bounds_vals[0])
+            ET.SubElement(ext, "ymin").text = str(bounds_vals[1])
+            ET.SubElement(ext, "xmax").text = str(bounds_vals[2])
+            ET.SubElement(ext, "ymax").text = str(bounds_vals[3])
+
         ET.SubElement(ml, "id").text = layer_id
         ET.SubElement(ml, "datasource").text = rel
         ET.SubElement(ml, "layername").text = display_name
+
+        r_srs = ET.SubElement(ml, "srs")
+        r_sr = ET.SubElement(r_srs, "spatialrefsys", nativeFormat="Wkt")
+        ET.SubElement(r_sr, "authid").text = raster_authid
+
         ET.SubElement(ml, "provider").text = "gdal"
+
+        flags = ET.SubElement(ml, "flags")
+        ET.SubElement(flags, "Identifiable").text = "1"
+        ET.SubElement(flags, "Removable").text = "1"
+        ET.SubElement(flags, "Searchable").text = "1"
+        ET.SubElement(flags, "Private").text = "0"
+
+        # Raster rendering pipeline (required by QGIS for layer properties & display)
+        pipe = ET.SubElement(ml, "pipe")
+        p_prov = ET.SubElement(pipe, "provider")
+        ET.SubElement(
+            p_prov,
+            "resampling",
+            enabled="false",
+            maxOversampling="2",
+            zoomedInResamplingMethod="nearestNeighbour",
+            zoomedOutResamplingMethod="nearestNeighbour",
+        )
+
+        if kind == "s2_rgb" and band_count >= 3:
+            rr = ET.SubElement(
+                pipe,
+                "rasterrenderer",
+                type="multibandcolor",
+                redBand="3",
+                greenBand="2",
+                blueBand="1",
+                alphaBand="-1",
+                opacity="1",
+                nodataColor="",
+            )
+            ET.SubElement(rr, "rasterTransparency")
+            mmo = ET.SubElement(rr, "minMaxOrigin")
+            ET.SubElement(mmo, "limits").text = "CumulativeCut"
+            ET.SubElement(mmo, "extent").text = "WholeRaster"
+            ET.SubElement(mmo, "statAccuracy").text = "Estimated"
+            ET.SubElement(mmo, "cumulativeCutLower").text = "0.02"
+            ET.SubElement(mmo, "cumulativeCutUpper").text = "0.98"
+            ET.SubElement(mmo, "stdDevFactor").text = "2"
+
+            for tag, (lo, hi) in zip(
+                ("redContrastEnhancement", "greenContrastEnhancement", "blueContrastEnhancement"),
+                band_minmax if len(band_minmax) == 3 else [(0.0, 4000.0)] * 3,
+            ):
+                ce = ET.SubElement(rr, tag)
+                ET.SubElement(ce, "minValue").text = f"{lo:.2f}"
+                ET.SubElement(ce, "maxValue").text = f"{hi:.2f}"
+                ET.SubElement(ce, "algorithm").text = "StretchToMinimumMaximum"
+        else:
+            rr = ET.SubElement(
+                pipe,
+                "rasterrenderer",
+                type="singlebandgray",
+                grayBand="1",
+                gradient="BlackToWhite",
+                alphaBand="-1",
+                opacity="1",
+                nodataColor="",
+            )
+            ET.SubElement(rr, "rasterTransparency")
+            mmo = ET.SubElement(rr, "minMaxOrigin")
+            ET.SubElement(mmo, "limits").text = "CumulativeCut"
+            ET.SubElement(mmo, "extent").text = "WholeRaster"
+            ET.SubElement(mmo, "statAccuracy").text = "Estimated"
+            ET.SubElement(mmo, "cumulativeCutLower").text = "0.02"
+            ET.SubElement(mmo, "cumulativeCutUpper").text = "0.98"
+            ET.SubElement(mmo, "stdDevFactor").text = "2"
+
+            lo, hi = band_minmax[0] if band_minmax else (0.0, 255.0)
+            ce = ET.SubElement(rr, "contrastEnhancement")
+            ET.SubElement(ce, "minValue").text = f"{lo:.2f}"
+            ET.SubElement(ce, "maxValue").text = f"{hi:.2f}"
+            ET.SubElement(ce, "algorithm").text = "StretchToMinimumMaximum"
+
+        ET.SubElement(pipe, "brightnesscontrast", gamma="1", brightness="0", contrast="0")
+        ET.SubElement(
+            pipe,
+            "huesaturation",
+            grayscaleMode="0",
+            colorizeGreen="128",
+            saturation="0",
+            colorizeStrength="100",
+            colorizeRed="255",
+            colorizeBlue="128",
+            invertColors="0",
+            colorizeOn="0",
+        )
+        ET.SubElement(pipe, "rasterresampler", maxOversampling="2")
+        ET.SubElement(pipe, "resamplingStage").text = "resamplingFilter"
+        ET.SubElement(ml, "blendMode").text = "0"
 
     # Add vector layers on top
     add_vector_layer("crest_points", f"{lake_id}_crest_points", LAYER_DEFINITIONS["crest_points"])
@@ -790,13 +957,13 @@ def build_qgis_project(
 
     # Add available rasters underneath
     if rasters.get("s2_latest"):
-        add_raster_layer(f"{lake_id}_s2", f"{lake_id} Sentinel-2", rasters["s2_latest"])
+        add_raster_layer(f"{lake_id}_s2", f"{lake_id} Sentinel-2", rasters["s2_latest"], kind="s2_rgb")
     if rasters.get("stacked_latest"):
-        add_raster_layer(f"{lake_id}_stacked", f"{lake_id} Stacked (10-ch)", rasters["stacked_latest"])
+        add_raster_layer(f"{lake_id}_stacked", f"{lake_id} Stacked (10-ch)", rasters["stacked_latest"], kind="singleband")
     if rasters.get("dem"):
-        add_raster_layer(f"{lake_id}_dem", f"{lake_id} Copernicus DEM", rasters["dem"])
+        add_raster_layer(f"{lake_id}_dem", f"{lake_id} Copernicus DEM", rasters["dem"], kind="singleband")
     if hillshade_path and hillshade_path.exists():
-        add_raster_layer(f"{lake_id}_hillshade", f"{lake_id} DEM Hillshade", hillshade_path)
+        add_raster_layer(f"{lake_id}_hillshade", f"{lake_id} DEM Hillshade", hillshade_path, kind="singleband")
 
     xml_bytes = ET.tostring(root, encoding="utf-8", xml_declaration=True)
     qgs_name = f"{lake_id}_annotation.qgs"

@@ -1,0 +1,195 @@
+{
+  "lake_id": "tsho_rolpa",
+  "generated_at_utc": "2026-12-02T21:45:49.262504+00:00",
+  "source_gpkg": "C:\\Users\\rahul\\Desktop\\Projects\\GlacierGuards\\data\\labels\\manual\\tsho_rolpa\\tsho_rolpa_moraine.gpkg",
+  "source_layer": "crest_points",
+  "total_annotated_points": 11,
+  "processed_points": 11,
+  "selected_source_rows": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "dem": {
+    "dem_source": "C:\\Users\\rahul\\Desktop\\Projects\\GlacierGuards\\data\\raw\\tsho_rolpa\\dem\\dem.tif",
+    "dem_mode": "resampled_10m_via_coregister_stack",
+    "resampling": "bilinear",
+    "band": 1,
+    "crs": "EPSG:32645",
+    "resolution_m": [
+      10.0,
+      10.0
+    ],
+    "shape": [
+      405,
+      402
+    ],
+    "nodata": -9999.0
+  },
+  "lake_polygon": {
+    "polygon_path": "C:\\Users\\rahul\\Desktop\\Projects\\GlacierGuards\\data\\Third Pole\\Third_Pole_Glacial Lake_2022.shp",
+    "source_crs": "EPSG:4326",
+    "target_crs": "EPSG:32645",
+    "year": 2022,
+    "polygon_id": 4575,
+    "area_km2_utm": 1.656,
+    "attributes": {
+      "ID_L": 4575,
+      "Region": "Eastern Himalaya",
+      "Dam_T": "pro",
+      "Elev": 4548,
+      "Area_2022": 1.672821133,
+      "Area_2020": 1.649006,
+      "Area_2018": 1.620902
+    }
+  },
+  "derived_water_level_m": 4545.5,
+  "water_level_valid_dem_pixels": 16557,
+  "processing_parameters": {
+    "origin_utm_x": 448451.63202719705,
+    "origin_utm_y": 3081826.2387019144,
+    "origin_crs": "EPSG:32645",
+    "water_level_percentile": 25,
+    "zone_tolerance_m": 3.0,
+    "ray_step_m": 10.0,
+    "ray_extension_m": 2000.0
+  },
+  "points": [
+    {
+      "id": "C1",
+      "source_row": 0,
+      "bearing_deg": 305.921,
+      "elev_m": 4553.939,
+      "above_dem_water_m": 8.439,
+      "shore_to_point_m": 162.78,
+      "zone_inner_m": 150.0,
+      "zone_outer_m": 170.0,
+      "warnings": [
+        "Ray intersected lake boundary 3 times between origin and crest point (distances [779.7, 1195.0, 1484.4] m); using outermost shoreline crossing closest to crest point."
+      ]
+    },
+    {
+      "id": "C2",
+      "source_row": 1,
+      "bearing_deg": 307.988,
+      "elev_m": 4551.276,
+      "above_dem_water_m": 5.776,
+      "shore_to_point_m": 52.28,
+      "zone_inner_m": 20.0,
+      "zone_outer_m": 70.0,
+      "warnings": []
+    },
+    {
+      "id": "C3",
+      "source_row": 2,
+      "bearing_deg": 309.318,
+      "elev_m": 4545.83,
+      "above_dem_water_m": 0.33,
+      "shore_to_point_m": 82.71,
+      "zone_inner_m": 80.0,
+      "zone_outer_m": 80.0,
+      "warnings": []
+    },
+    {
+      "id": "C4",
+      "source_row": 3,
+      "bearing_deg": 311.377,
+      "elev_m": 4535.755,
+      "above_dem_water_m": -9.745,
+      "shore_to_point_m": 77.52,
+      "zone_inner_m": 80.0,
+      "zone_outer_m": 80.0,
+      "warnings": []
+    },
+    {
+      "id": "C5",
+      "source_row": 4,
+      "bearing_deg": 314.277,
+      "elev_m": 4551.007,
+      "above_dem_water_m": 5.507,
+      "shore_to_point_m": 88.48,
+      "zone_inner_m": 90.0,
+      "zone_outer_m": 90.0,
+      "warnings": []
+    },
+    {
+      "id": "C6",
+      "source_row": 5,
+      "bearing_deg": 316.385,
+      "elev_m": 4561.953,
+      "above_dem_water_m": 16.453,
+      "shore_to_point_m": 124.87,
+      "zone_inner_m": 120.0,
+      "zone_outer_m": 130.0,
+      "warnings": []
+    },
+    {
+      "id": "C7",
+      "source_row": 6,
+      "bearing_deg": 318.75,
+      "elev_m": 4564.208,
+      "above_dem_water_m": 18.708,
+      "shore_to_point_m": 149.09,
+      "zone_inner_m": 140.0,
+      "zone_outer_m": 170.0,
+      "warnings": []
+    },
+    {
+      "id": "C8",
+      "source_row": 7,
+      "bearing_deg": 320.143,
+      "elev_m": 4560.573,
+      "above_dem_water_m": 15.073,
+      "shore_to_point_m": 136.07,
+      "zone_inner_m": 100.0,
+      "zone_outer_m": 170.0,
+      "warnings": []
+    },
+    {
+      "id": "C9",
+      "source_row": 8,
+      "bearing_deg": 320.682,
+      "elev_m": 4566.203,
+      "above_dem_water_m": 20.703,
+      "shore_to_point_m": 112.03,
+      "zone_inner_m": 70.0,
+      "zone_outer_m": 130.0,
+      "warnings": []
+    },
+    {
+      "id": "C10",
+      "source_row": 9,
+      "bearing_deg": 322.252,
+      "elev_m": 4568.339,
+      "above_dem_water_m": 22.839,
+      "shore_to_point_m": 122.14,
+      "zone_inner_m": 50.0,
+      "zone_outer_m": 140.0,
+      "warnings": []
+    },
+    {
+      "id": "C11",
+      "source_row": 10,
+      "bearing_deg": 323.47,
+      "elev_m": 4557.792,
+      "above_dem_water_m": 12.292,
+      "shore_to_point_m": 124.14,
+      "zone_inner_m": 120.0,
+      "zone_outer_m": 140.0,
+      "warnings": []
+    }
+  ],
+  "warnings": [
+    "[C1] Ray intersected lake boundary 3 times between origin and crest point (distances [779.7, 1195.0, 1484.4] m); using outermost shoreline crossing closest to crest point."
+  ],
+  "errors": [],
+  "csv_path": "C:\\Users\\rahul\\Desktop\\Projects\\GlacierGuards\\data\\labels\\manual\\tsho_rolpa\\tsho_rolpa_crest_points.csv"
+}

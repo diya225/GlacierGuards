@@ -56,6 +56,8 @@ logs/
 
 # External datasets
 data/external/
+data/Third Pole/
+data/Readme.txt
 kaggle/*.zip
 results.zip
 glacierguards_kaggle.zip
@@ -74,3 +76,5 @@ data/labels/manual/*/working/
 qgis/*.qgz~
 *.gpkg-shm
 *.gpkg-wal
+*.backup_*.gpkg
+.pytest_cache/
