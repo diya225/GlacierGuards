@@ -44,3 +44,23 @@ Area and volume only, same frozen settings; rule written in `docs/PREREGISTRATIO
 | Chamai (2021-10-05) | 10 | none | 30% | fail | 4 (one on 2021-10-09, after the burst) |
 
 Totals: 1 weak pass of 3 evaluable lakes. Quiet lakes had an alert in 2 of 10 season-years. Lower Ngole and Chamai raised alerts in ordinary years but none before their bursts. The plain series gives the same pass/fail results. **The score does not show skill at identifying a coming outburst.** With three evaluable events this cannot establish that no area-based signal exists. M6 area series had been seen beforehand (not blind).
+
+## Post-hoc sensitivity analysis (2026-12-03, done after the result was known)
+`scripts/sensitivity_risk.py`; every combination in `reports/risk/sensitivity/all_combinations.csv`, summary and figure beside it. Grid: CUSUM h 4.5 to 20, k 0.25/0.5/1, growth window 60/90/120 d, baseline 2 or 3 years, per-track or plain series; full score also over 15 weight sets. No setting is chosen from it.
+
+| Share of season-years with an alert | South Lhonak 2023 (before burst) | South Lhonak earlier years | Quiet lakes |
+|---|---|---|---|
+| Area + volume (216 combinations) | 43% | 8% | 11% |
+| Full score with gap (3240 combinations) | 0% | 0% | 11% |
+
+- Area + volume: alerts are more frequent in South Lhonak 2023 than in other years, but fewer than half of the settings raise one. At the frozen h = 10 it is 53%; at h = 15, 17%; with the plain series 31%, per-track 54%.
+- 20% of area + volume combinations alert in 2023 and nowhere else.
+- The full score never alerts at South Lhonak in any year at any setting.
+- The combinations share the same data and are not independent: these shares are not probabilities or significance levels. One lake, one event.
+
+## Teammate crest points for Lower Ngole and Jinwuco (checked 2026-12-06, `scripts/check_crest_points.py`)
+Neither file is usable as crest points, and neither was used for any score. Coordinates and elevations match the DEM (within 2.1 m), but the points are not on a dam crest:
+- Lower Ngole (9 points): C2 to C9 are 11 to 50 m **below** the DEM lake level, 120 to 220 m from the shore, on the downslope face. The ridge along each line from the shore is 25 to 54 m higher than the point. The lake is 0.045 km2; the DEM spill level is only 2.1 m above the lake.
+- Jinwuco (10 points): all 74 to 148 m **above** the DEM lake level, 78 to 228 m from the shore, on the hillslope (ground at 600 m out is 210 to 380 m higher than the points). The DEM spill level is 1.5 m above the lake and 1.8 km from the nearest point. The CSV `shore_to_point_m` values (250 to 990 m) are along oblique lines and are not the true gaps.
+- Both look like an automatic fan-of-lines tool run with an unsuitable centre or search window.
+- For lakes this small the 30 m DEM cannot resolve a crest that stands only a few metres above the water.

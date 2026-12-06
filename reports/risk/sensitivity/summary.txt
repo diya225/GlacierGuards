@@ -1,0 +1,24 @@
+POST-HOC sensitivity analysis (run after the result was known). No setting is selected from it.
+
+area_volume: 216 combinations
+  South Lhonak alert before the 2023 burst: 43% of combinations
+  share of season-years with an alert: South Lhonak 2023 43%, South Lhonak earlier years 8%, quiet lakes 11%
+  alert in 2023, none in earlier South Lhonak years, quiet <= 1 per lake-year: 31%
+  alert in 2023 and no alert anywhere else: 20%
+  by h: 4.5: 69% (quiet 17%), 6.0: 58% (quiet 14%), 8.0: 56% (quiet 12%), 10.0: 53% (quiet 10%), 15.0: 17% (quiet 8%), 20.0: 3% (quiet 6%)
+  by k: 0.25: 56% (quiet 18%), 0.5: 47% (quiet 12%), 1.0: 25% (quiet 4%)
+  by window: 60: 38% (quiet 9%), 90: 57% (quiet 10%), 120: 33% (quiet 14%)
+  by base: 2: 27% (quiet 19%), 3: 58% (quiet 1%)
+  by series: per_track: 54% (quiet 12%), plain: 31% (quiet 10%)
+
+full: 3240 combinations
+  South Lhonak alert before the 2023 burst: 0% of combinations
+  share of season-years with an alert: South Lhonak 2023 0%, South Lhonak earlier years 0%, quiet lakes 11%
+  alert in 2023, none in earlier South Lhonak years, quiet <= 1 per lake-year: 0%
+  alert in 2023 and no alert anywhere else: 0%
+  by h: 4.5: 0% (quiet 17%), 6.0: 0% (quiet 14%), 8.0: 0% (quiet 12%), 10.0: 0% (quiet 10%), 15.0: 0% (quiet 8%), 20.0: 0% (quiet 6%)
+  by k: 0.25: 0% (quiet 18%), 0.5: 0% (quiet 12%), 1.0: 0% (quiet 4%)
+  by window: 60: 0% (quiet 9%), 90: 0% (quiet 10%), 120: 0% (quiet 14%)
+  by base: 2: 0% (quiet 19%), 3: 0% (quiet 1%)
+  by series: per_track: 0% (quiet 12%), plain: 0% (quiet 10%)
+  by freeboard weight: 0.2: 0%, 0.3: 0%, 0.4: 0%, 0.5: 0%, 0.6: 0%

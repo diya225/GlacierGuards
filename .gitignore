@@ -78,3 +78,19 @@ data/eval/
 # Milestone 7 inputs/outputs (copies of risk tables live in reports/risk/)
 data/qgis/
 data/risk/
+
+# any local archive (model files, results)
+*.zip
+
+# downloaded papers (copyrighted)
+/*.pdf
+paper/
+ACCESS_latex_template_20260513/
+scripts/build_overleaf_zip.py
+scripts/count_paper_words.py
+scripts/make_paper_diagrams.py
+scripts/make_paper_figures.py
+scripts/check_paper_tex.py
+scripts/check_tabular_columns.py
+jinwuco_crest_points.csv
+thame_lower_ngole_crest_points.csv

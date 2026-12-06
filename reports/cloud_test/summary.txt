@@ -1,0 +1,24 @@
+cloud                0.00   0.10   0.25   0.50   0.75   1.00
+model                                                       
+ndwi_0.3            0.661  0.614  0.512  0.336  0.153  0.000
+rf                  0.814  0.782  0.600  0.600  0.600  0.600
+rf_fair             0.814  0.782  0.702  0.702  0.702  0.702
+sar_-15dB           0.673  0.673  0.673  0.673  0.673  0.673
+unet_fused          0.843  0.830  0.759  0.759  0.759  0.759
+unet_fused_partial  0.843  0.830  0.804  0.777  0.752  0.759
+unet_optical_only   0.786  0.637  0.492  0.352  0.229  0.000
+unet_sar_only       0.752  0.752  0.752  0.752  0.752  0.752
+
+fused U-Net vs ndwi_0.3: benefit under cloud SHOWN
+fused U-Net vs rf: benefit under cloud SHOWN
+fused U-Net vs rf_fair: benefit under cloud not shown
+fused U-Net vs sar_-15dB: benefit under cloud SHOWN
+fused U-Net vs unet_fused_partial: benefit under cloud not shown
+fused U-Net vs unet_optical_only: benefit under cloud SHOWN
+fused U-Net vs unet_sar_only: benefit under cloud not shown
+check f=0 unet_fused: max difference from the independent test 0.0000
+check f=0 rf: max difference from the independent test 0.0000
+check f=0 ndwi_0.3: max difference from the independent test 0.0000
+check f=0 sar_-15dB: max difference from the independent test 0.0000
+check f=0 unet_optical_only: max difference from the independent test 0.0000
+check f=0 unet_sar_only: max difference from the independent test 0.0000

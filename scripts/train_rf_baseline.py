@@ -22,7 +22,7 @@ import numpy as np
 from scipy.ndimage import distance_transform_edt
 from sklearn.ensemble import RandomForestClassifier
 
-from src.training.seg_dataset import normalize
+from src.training.seg_dataset import OPTICAL_IDX, normalize
 
 HARD_PX = 30          # 300 m at 10 m
 
@@ -32,6 +32,7 @@ def main():
     ap.add_argument("--data", default=str(ROOT / "kaggle_dataset"))
     ap.add_argument("--per-class", type=int, default=200_000)
     ap.add_argument("--out", default=str(ROOT / "models" / "rf_baseline.joblib"))
+    ap.add_argument("--sar-terrain", action="store_true", help="zero the optical channels: forest for cloudy scenes (docs/CLOUD_TEST.md)")
     a = ap.parse_args()
     data = Path(a.data)
     splits = json.loads((data / "splits.json").read_text())
@@ -66,6 +67,8 @@ def main():
             X.append(xn[:, sel[i]].T)
             Y.append(y[i][sel[i]])
     X, Y = np.concatenate(X), np.concatenate(Y).astype(np.uint8)
+    if a.sar_terrain:
+        X[:, OPTICAL_IDX] = 0
     print(f"training set {X.shape}, positives {int(Y.sum())}")
     rf = RandomForestClassifier(n_estimators=200, n_jobs=-1, random_state=0).fit(X, Y)
     Path(a.out).parent.mkdir(exist_ok=True)
